@@ -25,7 +25,7 @@ interface Situation {
 const SITUATIONS: Situation[] = [
   {
     prompt: "Qual conta mostra o que aconteceu?",
-    mara: "Veja quantos animais havia, quais saíram e quantos ficaram.",
+    mara: "Observe quantos animais havia, quais saíram e quantos ficaram.",
     groups: [{ species: "fish-yellow", count: 9, leaving: 3 }],
     sceneNote: "",
     options: [
@@ -36,11 +36,11 @@ const SITUATIONS: Situation[] = [
     correct: "9-3",
     size: "operation",
     success: "Isso mesmo! Havia 9 animais, 3 saíram e ficaram 6.",
-    retry: "Observe quantos havia, quantos saíram e quantos ficaram.",
+    retry: "Observe quantos animais havia, quais saíram e quantos ficaram.",
   },
   {
     prompt: "O que o número 3 mostra nessa situação?",
-    mara: "Compare a conta com a cena do recife.",
+    mara: "Compare o que aconteceu na cena com a conta.",
     groups: [
       { species: "fish-yellow", count: 4 },
       { species: "fish-turquoise", count: 4, leaving: 2 },
@@ -66,7 +66,7 @@ export function MetacognitionScreen({ onFinish }: { onFinish: () => void }) {
   const [wrong, setWrong] = useState<AnswerValue[]>([]);
 
   const q = SITUATIONS[index]!;
-  const { speak } = useNarration(`meta-${index}`);
+  const { speak } = useNarration(`meta-${index}-${done ? "s" : wrong.length > 0 ? "r" : "m"}`);
 
   const choose = (value: AnswerValue) => {
     if (String(value) === q.correct) {
@@ -87,6 +87,7 @@ export function MetacognitionScreen({ onFinish }: { onFinish: () => void }) {
   };
 
   const maraText = done ? q.success : wrong.length > 0 ? q.retry : q.mara;
+  const maraKey = `reflexao.${index}.${done ? "success" : wrong.length > 0 ? "retry" : "mara"}`;
 
   return (
     <GameScreen background="reflection">
@@ -135,7 +136,7 @@ export function MetacognitionScreen({ onFinish }: { onFinish: () => void }) {
         width={420}
         tailSide="left"
         tone={done ? "correct" : wrong.length > 0 ? "retry" : "hint"}
-        onSpeak={(t) => speak(t, `reflexao.${index}`)}
+        onSpeak={(t) => speak(t, maraKey)}
       />
 
 

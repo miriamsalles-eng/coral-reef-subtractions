@@ -8,3 +8,4 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+- Mara's narration plays only recorded MP3s from public/audio/mara via per-utterance keys in src/data/audio.ts (no browser speech synthesis); audio.test.ts checks the mapping.

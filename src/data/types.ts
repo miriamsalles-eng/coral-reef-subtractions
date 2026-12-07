@@ -12,7 +12,6 @@ export interface AnswerSpec {
 
 export interface Challenge {
   id: string;
-  narrationId: string;
   phaseLabel: string;
   sectionLabel: string;
   index: number;

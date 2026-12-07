@@ -9,7 +9,6 @@ const nums = (values: number[]) => values.map((v) => ({ value: v, label: String(
 export const PHASE2: Challenge[] = [
   {
     id: "s6",
-    narrationId: "fase2.s6",
     phaseLabel: PHASE,
     sectionLabel: SECTION,
     index: 1,
@@ -40,13 +39,12 @@ export const PHASE2: Challenge[] = [
     },
     numbers: { a: 7, b: 3, result: 4, mara: "A mesma ideia dos peixes serve aqui também." },
     hints: [
-      "Observe novamente os cavalos-marinhos que saíram.",
-      "Conte os que ficaram na cena.",
+      "Observe novamente os animais que saíram.",
+      "Conte novamente os animais que ficaram na cena.",
     ],
   },
   {
     id: "s7",
-    narrationId: "fase2.s7",
     phaseLabel: PHASE,
     sectionLabel: SECTION,
     index: 2,
@@ -70,7 +68,7 @@ export const PHASE2: Challenge[] = [
 
     ask: {
       prompt: "Complete o que aconteceu.",
-      mara: "Observe a cena e compare com a conta.",
+      mara: "Compare o que aconteceu na cena com a conta.",
       answer: { mode: "number", options: nums([6, 7, 8]), correct: 7 },
       operation: { a: 9, b: 2 },
     },
@@ -78,13 +76,12 @@ export const PHASE2: Challenge[] = [
       mara: "Muito bem! Ficaram 7 estrelas-do-mar.",
     },
     hints: [
-      "Observe novamente as estrelas que a corrente levou.",
-      "Conte as estrelas-do-mar que ficaram na cena.",
+      "Observe novamente os animais que saíram.",
+      "Conte novamente os animais que ficaram na cena.",
     ],
   },
   {
     id: "s8",
-    narrationId: "fase2.s8",
     phaseLabel: PHASE,
     sectionLabel: SECTION,
     index: 3,
@@ -116,7 +113,7 @@ export const PHASE2: Challenge[] = [
 
     ask: {
       prompt: "Qual conta mostra o que aconteceu?",
-      mara: "Compare a cena com as contas.",
+      mara: "Compare o que aconteceu na cena com a conta.",
       answer: {
         mode: "operation",
         options: [

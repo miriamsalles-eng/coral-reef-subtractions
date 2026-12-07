@@ -8,7 +8,6 @@ const nums = (values: number[]) => values.map((v) => ({ value: v, label: String(
 
 export const TUTORIAL: Challenge = {
   id: "tutorial",
-  narrationId: "tutorial.observar",
   phaseLabel: "Tutorial",
   sectionLabel: "Vamos aprender juntos",
   index: 0,
@@ -39,13 +38,12 @@ export const TUTORIAL: Challenge = {
     result: 2,
     mara: `O sinal de menos (${MINUS}) mostra que uma quantidade foi retirada.`,
   },
-  hints: ["Conte de novo os peixes que ficaram na cena.", "Um peixe foi embora. Comece do 3 e volte um."],
+  hints: ["Conte novamente os animais que ficaram na cena.", "Um peixe foi embora. Comece do 3 e volte um."],
 };
 
 export const PHASE1: Challenge[] = [
   {
     id: "d1",
-    narrationId: "fase1.d1",
     phaseLabel: PHASE,
     sectionLabel: SECTION,
     index: 1,
@@ -81,11 +79,10 @@ export const PHASE1: Challenge[] = [
     },
     success: { mara: `Isso! ${capitalizeFirst(ficou("fish", 4))}.` },
     numbers: { a: 5, b: 1, result: 4, mara: "Um peixe saiu: por isso tiramos 1 de 5." },
-    hints: ["Conte os peixes que ficaram na cena.", "Comece do 5 e volte um peixe."],
+    hints: ["Conte novamente os animais que ficaram na cena.", "Comece do 5 e volte um peixe."],
   },
   {
     id: "d2",
-    narrationId: "fase1.d2",
     phaseLabel: PHASE,
     sectionLabel: SECTION,
     index: 2,
@@ -112,13 +109,12 @@ export const PHASE1: Challenge[] = [
       prompt: quantosFicaram("fish"),
       answer: { mode: "number", options: nums([3, 4, 5]), correct: 4 },
     },
-    success: { mara: `Muito bem! ${capitalizeFirst(ficou("fish", 4))}.` },
+    success: { mara: `Isso! ${capitalizeFirst(ficou("fish", 4))}.` },
     numbers: { a: 6, b: 2, result: 4, mara: "Saíram dois peixes: tiramos 2 de 6." },
-    hints: ["Observe novamente os peixes que saíram.", "Conte só os peixes que continuam na cena."],
+    hints: ["Observe novamente os animais que saíram.", "Conte novamente os animais que ficaram na cena."],
   },
   {
     id: "d3",
-    narrationId: "fase1.d3",
     phaseLabel: PHASE,
     sectionLabel: SECTION,
     index: 3,
@@ -147,11 +143,10 @@ export const PHASE1: Challenge[] = [
     },
     success: { mara: `Isso! ${capitalizeFirst(ficou("fish", 5))}.` },
     numbers: { a: 8, b: 3, result: 5, mara: "De 8 peixes tiramos 3 e sobraram 5." },
-    hints: ["Conte os peixes que ficaram na cena.", "Foram três peixes que nadaram para longe."],
+    hints: ["Conte novamente os animais que ficaram na cena.", "Foram três peixes que nadaram para longe."],
   },
   {
     id: "d4",
-    narrationId: "fase1.d4",
     phaseLabel: PHASE,
     sectionLabel: SECTION,
     index: 4,
@@ -189,11 +184,10 @@ export const PHASE1: Challenge[] = [
     },
     success: { mara: `Muito bem! ${capitalizeFirst(ficou("fish", 10))}.` },
     numbers: { a: 12, b: 2, result: 10, mara: "Saíram os 2 peixes e ficou o grupo de 10." },
-    hints: ["Use o grupo de 10 para ajudar.", "Os peixes que não estavam no grupo saíram. Quantos peixes o grupo tem?"],
+    hints: ["Use o grupo de 10 para ajudar na contagem.", "Os peixes que não estavam no grupo saíram. Quantos peixes o grupo tem?"],
   },
   {
     id: "d5",
-    narrationId: "fase1.d5",
     phaseLabel: PHASE,
     sectionLabel: SECTION,
     index: 5,
@@ -216,13 +210,13 @@ export const PHASE1: Challenge[] = [
       answer: { mode: "number", options: nums([15, 16, 17]), correct: 16 },
       success: "Muito bem! São 10 peixes no grupo e mais 6 fora dele: 16 ao todo.",
       retries: [
-        "Use o grupo de 10 para começar.",
+        "Comece pelo grupo de 10.",
         "Depois, conte também os 6 peixes que estão fora do grupo.",
       ],
     },
     observe: {
       prompt: "Veja o que acontece.",
-      mara: "Será que alguém vai nadar para longe?",
+      mara: "Será que alguém vai sair?",
       button: "Ver o que acontece",
     },
     ask: {
@@ -231,6 +225,6 @@ export const PHASE1: Challenge[] = [
     },
     success: { mara: `Isso! ${capitalizeFirst(ficou("fish", 12))}.` },
     numbers: { a: 16, b: 4, result: 12, mara: "Ficou o grupo de 10 e mais 2 peixes." },
-    hints: ["Use o grupo de 10 para ajudar.", "Conte o grupo de 10 e depois os peixes separados que ficaram."],
+    hints: ["Use o grupo de 10 para ajudar na contagem.", "Conte o grupo de 10 e depois os peixes separados que ficaram."],
   },
 ];

@@ -1,27 +1,32 @@
 import { useCallback, useEffect, useRef } from "react";
 import { narrationUrl } from "@/data/audio";
-import { VOICE_CONFIG, getMaraVoice, primeMaraVoice } from "@/lib/voice";
+
+export interface SpeakCallbacks {
+  onStart?: () => void;
+  /** chamado ao terminar a reprodução ou em caso de erro */
+  onEnd?: () => void;
+}
 
 /**
- * Narração das falas de Mara.
+ * Narração das falas de Mara — exclusivamente pelos MP3 gravados.
  * - Nunca inicia sozinha: só toca depois de um clique da criança.
- * - Trocar de tela interrompe o áudio anterior.
+ * - Um áudio por vez; clicar de novo reinicia do começo.
+ * - Trocar de tela/fala (screenKey) interrompe o áudio anterior.
  */
 export function useNarration(screenKey: string) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const stop = useCallback(() => {
-    if (audioRef.current) {
-      audioRef.current.pause();
+    const a = audioRef.current;
+    if (a) {
+      a.onended = null;
+      a.onerror = null;
+      a.onplaying = null;
+      a.pause();
+      a.removeAttribute("src");
+      a.load();
       audioRef.current = null;
     }
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
-  }, []);
-
-  useEffect(() => {
-    primeMaraVoice();
   }, []);
 
   useEffect(() => {
@@ -30,25 +35,31 @@ export function useNarration(screenKey: string) {
   }, [screenKey, stop]);
 
   const speak = useCallback(
-    (text: string, id?: string) => {
+    (_text: string, id?: string, cb?: SpeakCallbacks) => {
       stop();
       const url = narrationUrl(id);
-      if (url) {
-        const audio = new Audio(url);
-        audioRef.current = audio;
-        void audio.play().catch(() => undefined);
+      if (!url) {
+        console.error(`[narração] Sem áudio mapeado para o identificador "${id ?? "(vazio)"}".`);
+        cb?.onEnd?.();
         return;
       }
-      if (typeof window !== "undefined" && "speechSynthesis" in window) {
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = VOICE_CONFIG.preferredVoiceLang;
-        // Preferência por voz feminina pt-BR; se não houver, o navegador usa o padrão.
-        const voice = getMaraVoice();
-        if (voice) utter.voice = voice;
-        utter.rate = 0.92;
-        utter.pitch = 1.15;
-        window.speechSynthesis.speak(utter);
-      }
+      const audio = new Audio(url);
+      audio.preload = "auto";
+      audioRef.current = audio;
+      const fail = (reason: unknown) => {
+        if (audioRef.current !== audio) return;
+        console.error(`[narração] Falha ao reproduzir "${id}" (${url}).`, reason);
+        audioRef.current = null;
+        cb?.onEnd?.();
+      };
+      audio.onplaying = () => cb?.onStart?.();
+      audio.onended = () => {
+        if (audioRef.current !== audio) return;
+        audioRef.current = null;
+        cb?.onEnd?.();
+      };
+      audio.onerror = () => fail(audio.error);
+      void audio.play().catch(fail);
     },
     [stop],
   );

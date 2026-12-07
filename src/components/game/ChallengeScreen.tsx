@@ -115,8 +115,7 @@ export function ChallengeScreen({
   const control = challenge.compact ? COMPACT_CONTROL : CONTROL;
 
   const { after, clearInteractionTimers } = useInteractionTimers();
-  const { speak, stop } = useNarration(challenge.id);
-
+  
   const [step, setStep] = useState<Step>(challenge.countStep ? "count" : "observe");
   const [wrong, setWrong] = useState<AnswerValue[]>([]);
   const [countWrong, setCountWrong] = useState<AnswerValue[]>([]);
@@ -162,11 +161,17 @@ export function ChallengeScreen({
     setStep("ask");
   };
 
+  /** Avanço após o acerto da contagem: tempo de leitura + acionamento do áudio. */
+  const scheduleCountAdvance = () => {
+    const text = challenge.countStep?.success ?? "";
+    after(3000 + text.length * 75, () => setStep("observe"));
+  };
+
   const handleCount = (value: AnswerValue) => {
     if (value === challenge.countStep?.answer.correct) {
       setCountDone(true);
       setHintIndex(-1);
-      after(1200, () => setStep("observe"));
+      scheduleCountAdvance();
     } else {
       setCountWrong((w) => [...w, value]);
       setHintIndex((i) => i + 1);
@@ -185,13 +190,17 @@ export function ChallengeScreen({
 
   const pickMessage = (list: string[] | undefined, i: number) =>
     list && list.length > 0 ? list[Math.min(i, list.length - 1)] : null;
+  /** Identificador da retomada exibida (repete a última quando acabam as dicas). */
+  const errKey = (list: string[] | undefined, i: number) =>
+    `erro${Math.min(i, (list?.length ?? 1) - 1) + 1}`;
 
   /** Retomadas da subtração (após a retirada). */
   const hint = hintIndex >= 0 ? pickMessage(challenge.hints, hintIndex) : null;
   /** Retomadas exclusivas da contagem inicial — nunca falam de retirada. */
   const countHint = hintIndex >= 0 ? pickMessage(challenge.countStep?.retries, hintIndex) : null;
 
-  const { prompt, maraText, pose, tone } = useMemo(() => {
+  const id = challenge.id;
+  const { prompt, maraText, pose, tone, narrationKey } = useMemo(() => {
     switch (step) {
       case "count":
         return {
@@ -201,6 +210,11 @@ export function ChallengeScreen({
             : (countHint ?? challenge.countStep!.mara),
           pose: countDone ? challenge.poses.success : challenge.poses.observe,
           tone: countDone ? ("correct" as const) : countHint ? ("retry" as const) : ("hint" as const),
+          narrationKey: countDone
+            ? `${id}.count.acerto`
+            : countHint
+              ? `${id}.count.${errKey(challenge.countStep?.retries, hintIndex)}`
+              : `${id}.count.instrucao`,
         };
       case "observe":
         return {
@@ -208,6 +222,7 @@ export function ChallengeScreen({
           maraText: challenge.observe.mara,
           pose: challenge.poses.observe,
           tone: "hint" as const,
+          narrationKey: `${id}.observe`,
         };
       case "pause":
       case "animating":
@@ -216,6 +231,7 @@ export function ChallengeScreen({
           maraText: undefined,
           pose: challenge.poses.observe,
           tone: "hint" as const,
+          narrationKey: undefined,
         };
       case "ask":
         return {
@@ -223,6 +239,7 @@ export function ChallengeScreen({
           maraText: hint ?? challenge.ask.mara,
           pose: challenge.poses.ask,
           tone: hint ? ("retry" as const) : ("hint" as const),
+          narrationKey: hint ? `${id}.ask.${errKey(challenge.hints, hintIndex)}` : `${id}.ask`,
         };
       case "success":
         return {
@@ -230,6 +247,7 @@ export function ChallengeScreen({
           maraText: challenge.success.mara,
           pose: challenge.poses.success,
           tone: "correct" as const,
+          narrationKey: `${id}.acerto`,
         };
       case "numbers":
         return {
@@ -237,9 +255,23 @@ export function ChallengeScreen({
           maraText: challenge.numbers?.mara,
           pose: challenge.poses.success,
           tone: "correct" as const,
+          narrationKey: `${id}.numeros`,
         };
     }
-  }, [step, hint, countHint, countDone, challenge]);
+  }, [step, hint, countHint, countDone, hintIndex, id, challenge]);
+
+  // Trocar a fala exibida interrompe o áudio anterior.
+  const { speak, stop } = useNarration(`${id}:${narrationKey ?? step}`);
+
+  const onSpeak = (t: string) => {
+    if (step === "count" && countDone) {
+      // Suspende o avanço enquanto a fala toca; avança ~800 ms depois do fim.
+      clearInteractionTimers();
+      speak(t, narrationKey, { onEnd: () => after(800, () => setStep("observe")) });
+      return;
+    }
+    speak(t, narrationKey);
+  };
 
   const showAnswers = step === "count" || step === "ask" || step === "success";
   const answerSpec = step === "count" ? challenge.countStep!.answer : challenge.ask.answer;
@@ -318,7 +350,7 @@ export function ChallengeScreen({
           width={bubbleSpec.width}
           tailSide={bubbleSpec.tailSide}
           tone={tone}
-          onSpeak={(t) => speak(t, challenge.narrationId)}
+          onSpeak={onSpeak}
         />
       )}
 
